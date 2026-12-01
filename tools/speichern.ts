@@ -39,7 +39,21 @@ function zutat(z: unknown) {
   return { menge, mengeBis, einheit, name, hinweis: hinweis || null, skalieren: menge !== null && !fest };
 }
 
+// Fortschritt merken, damit spätere Sitzungen wissen, was schon importiert ist
+function merkeStatus(ordner: string, wert: string) {
+  const statusPfad = path.resolve("data/import-status.json");
+  const status = fs.existsSync(statusPfad) ? JSON.parse(fs.readFileSync(statusPfad, "utf8")) : {};
+  status[ordner] = wert;
+  fs.writeFileSync(statusPfad, JSON.stringify(status, null, 2), "utf8");
+}
+
 async function speichere(roh: any): Promise<boolean> {
+  // Seite ohne verwertbares Rezept: { "_ordner": "...", "_ueberspringen": "Grund" }
+  if (roh._ueberspringen) {
+    merkeStatus(roh._ordner, `übersprungen: ${roh._ueberspringen}`);
+    console.log(`ÜBERSPRUNGEN ${roh._ordner} (${roh._ueberspringen})`);
+    return true;
+  }
   const { _ordner, bildQuelle, bildAusschnitt, ...r } = roh;
   // Ordnernamen aus OneNote können Umlaute zerlegt (NFD) enthalten – passend auflösen
   const finde = (basis: string, name: string) =>
@@ -79,13 +93,7 @@ async function speichere(roh: any): Promise<boolean> {
   }
   fs.writeFileSync(path.join(ordner, "rezept.json"), JSON.stringify(ergebnis.data, null, 2), "utf8");
 
-  // Fortschritt merken, damit spätere Sitzungen wissen, was schon importiert ist
-  if (_ordner) {
-    const statusPfad = path.resolve("data/import-status.json");
-    const status = fs.existsSync(statusPfad) ? JSON.parse(fs.readFileSync(statusPfad, "utf8")) : {};
-    status[_ordner] = r.id;
-    fs.writeFileSync(statusPfad, JSON.stringify(status, null, 2), "utf8");
-  }
+  if (_ordner) merkeStatus(_ordner, r.id);
   console.log(`OK ${r.id}${bildQuelle ? " (mit Bild)" : ""}`);
   return true;
 }

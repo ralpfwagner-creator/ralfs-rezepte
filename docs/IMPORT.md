@@ -27,4 +27,6 @@ alles in den Dropbox-App-Ordner.
 | **Zubereitung** | In Schritte gliedern, sprachlich glätten, Inhalt nicht ändern. |
 | **Tipps, Varianten, Kalorien** | In `notizen`. |
 | **erstellt** | Erstellungsdatum der OneNote-Seite (`import/onenote/index.json`). |
-| **Keine Rezepte** (Artikel, Tabellen) | Vorerst überspringen. Offen: z. B. „Schärfste Chili der Welt“, „Steak Doneness“. |
+| **Keine Rezepte** (nur Titelbild, Artikel ohne Rezept) | Mit `{ "_ordner": "…", "_ueberspringen": "Grund" }` als übersprungen markieren, dann gilt die Seite nicht mehr als offen. Noch zu klären: „Schärfste Chili der Welt“, „Steak Doneness“. |
+| **Mehrere Rezepte auf einer Seite** | Das vollständigste übernehmen. Kurze Varianten in die Notizen, unvollständige dort nur erwähnen. |
+| **Fehlende oder widersprüchliche Angaben** | Nicht raten. Weglassen oder ohne Menge aufnehmen und in den Notizen erklären. |
