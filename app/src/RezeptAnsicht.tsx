@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Rezept } from "../../shared/rezept.ts";
 import { skaliere } from "../../shared/skaliere.ts";
-import { type useBewertungen } from "./daten.ts";
+import { istNachgekocht, NACHGEKOCHT, type useBewertungen } from "./daten.ts";
 import { Bild } from "./Bild.tsx";
 import { mengeText, zahl } from "./menge.ts";
 import { Bewertung } from "./Bewertung.tsx";
@@ -24,6 +24,7 @@ export function RezeptAnsicht({ rezept: r, bildVersion, bewertungen }: Props) {
       {r.untertitel && <p className="untertitel">{r.untertitel}</p>}
       <div className="meta">
         <Bewertung wert={bewertungen.lies(r)} gross onChange={w => bewertungen.setze(r.id, w)} />
+        {istNachgekocht(r) && <span className="marke nachgekocht">🥄 Nachgekocht</span>}
         {r.kategorien.map(k => <span key={k} className="marke">{k}</span>)}
         {r.land && <span className="marke land">{r.land}</span>}
         {r.koch && <span className="marke">von {r.koch}</span>}
@@ -70,7 +71,7 @@ export function RezeptAnsicht({ rezept: r, bildVersion, bewertungen }: Props) {
       </div>
 
       <footer className="quelle">
-        {r.tags.length > 0 && <p>{r.tags.map(t => <span key={t} className="tag">#{t}</span>)}</p>}
+        {r.tags.some(t => t !== NACHGEKOCHT) && <p>{r.tags.filter(t => t !== NACHGEKOCHT).map(t => <span key={t} className="tag">#{t}</span>)}</p>}
         <p>
           Quelle:{" "}
           {r.quelle.url

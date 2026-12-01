@@ -1,10 +1,10 @@
 import { useLayoutEffect, useMemo, type ReactNode } from "react";
 import type { Rezept } from "../../shared/rezept.ts";
-import { normal, suchtext, type Index, type useBewertungen } from "./daten.ts";
+import { istNachgekocht, normal, suchtext, type Index, type useBewertungen } from "./daten.ts";
 import { Bewertung } from "./Bewertung.tsx";
 import { Bild } from "./Bild.tsx";
 
-export type Filter = { suche: string; kategorie: string | null; sortierung: "titel" | "bewertung" | "neu" };
+export type Filter = { suche: string; kategorie: string | null; nachgekocht: boolean; sortierung: "titel" | "bewertung" | "neu" };
 
 type Props = {
   index: Index; kopfLeiste: ReactNode; filter: Filter; setFilter: (f: Filter) => void;
@@ -20,9 +20,12 @@ export function Liste({ index: { rezepte, bilder }, kopfLeiste, filter, setFilte
     return [...zahl].sort((a, b) => b[1] - a[1]);
   }, [rezepte]);
 
+  const anzahlNachgekocht = useMemo(() => rezepte.filter(istNachgekocht).length, [rezepte]);
+
   // Jedes Suchwort muss vorkommen (Titel, Zutaten, Tags, Land, Koch, Notizen …)
   const woerter = normal(filter.suche).split(/\s+/).filter(Boolean);
   const treffer = rezepte
+    .filter(r => !filter.nachgekocht || istNachgekocht(r))
     .filter(r => !filter.kategorie || (r.kategorien as string[]).includes(filter.kategorie))
     .filter(r => woerter.every(w => suchIndex.get(r.id)!.includes(w)))
     .sort((a, b) =>
@@ -38,7 +41,10 @@ export function Liste({ index: { rezepte, bilder }, kopfLeiste, filter, setFilte
           onChange={e => setFilter({ ...filter, suche: e.target.value })} />
         <div className="leiste">
           <div className="chips">
-            <button className={!filter.kategorie ? "chip an" : "chip"} onClick={() => setFilter({ ...filter, kategorie: null })}>Alle</button>
+            <button className={!filter.kategorie && !filter.nachgekocht ? "chip an" : "chip"}
+              onClick={() => setFilter({ ...filter, kategorie: null, nachgekocht: false })}>Alle</button>
+            <button className={filter.nachgekocht ? "chip an" : "chip"} title="Schon nachgekocht"
+              onClick={() => setFilter({ ...filter, nachgekocht: !filter.nachgekocht })}>🥄 Nachgekocht <small>{anzahlNachgekocht}</small></button>
             {kategorien.map(([k, n]) => (
               <button key={k} className={filter.kategorie === k ? "chip an" : "chip"}
                 onClick={() => setFilter({ ...filter, kategorie: filter.kategorie === k ? null : k })}>{k} <small>{n}</small></button>
@@ -62,7 +68,7 @@ export function Liste({ index: { rezepte, bilder }, kopfLeiste, filter, setFilte
                   <strong>{r.titel}</strong>
                   <span className="karte-meta">
                     <span>{[r.kategorien[0], r.land].filter(Boolean).join(" · ")}</span>
-                    <Bewertung wert={bewertungen.lies(r)} />
+                    <span className="karte-rechts">{istNachgekocht(r) && <span title="Schon nachgekocht">🥄</span>}<Bewertung wert={bewertungen.lies(r)} /></span>
                   </span>
                 </div>
               </a>

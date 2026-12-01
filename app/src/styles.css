@@ -126,6 +126,8 @@ button, select, input { font: inherit; color: inherit; }
 .karte-text { padding: 0.6rem 0.75rem 0.7rem; display: grid; gap: 0.3rem; }
 .karte-text strong { font-size: 1rem; line-height: 1.25; }
 .karte-meta { display: flex; justify-content: space-between; gap: 0.5rem; color: var(--leise); font-size: 0.82rem; }
+.karte-rechts { display: inline-flex; align-items: center; gap: 0.35rem; }
+.marke.nachgekocht { background: var(--flaeche); border: 1px solid var(--linie); color: var(--text); }
 
 /* Bewertung wie in der Movie App */
 .bewertung { display: inline-flex; align-items: center; gap: 0.05em; font-weight: 800; line-height: 1; }

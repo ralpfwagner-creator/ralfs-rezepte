@@ -18,7 +18,7 @@ function Haupt({ anmeldeFehler }: { anmeldeFehler: string | null }) {
   const { daten, fehler } = useIndex();
   const bewertungen = useBewertungen();
   const [pfad, setPfad] = useState(route);
-  const [filter, setFilter] = useState<Filter>({ suche: "", kategorie: null, sortierung: "titel" });
+  const [filter, setFilter] = useState<Filter>({ suche: "", kategorie: null, nachgekocht: false, sortierung: "titel" });
   const [scrollListe, setScrollListe] = useState(0);
   const [einstellungen, setEinstellungen] = useState(!!anmeldeFehler || quelle() === "keine");
 

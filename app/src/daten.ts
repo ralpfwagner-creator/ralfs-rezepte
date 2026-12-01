@@ -225,6 +225,10 @@ export async function trennen() {
   void synchronisiere().catch(() => {});
 }
 
+// Rezepte, die Ralf schon nachgekocht hat (in OneNote mit 🥄 markiert)
+export const NACHGEKOCHT = "nachgekocht";
+export const istNachgekocht = (r: Rezept) => r.tags.includes(NACHGEKOCHT);
+
 // ---------- Suche ----------
 // klein, ohne Akzente, ß → ss ("Gebäck" findet man auch mit "geback")
 export const normal = (s: string) =>
