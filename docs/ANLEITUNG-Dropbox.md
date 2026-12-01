@@ -1,0 +1,50 @@
+# Dropbox einrichten
+
+Die App speichert Rezepte, Bilder und Bewertungen in deiner Dropbox im Ordner
+`Dropbox/Apps/Ralf REZEPTE App/`. Dafür braucht es einmalig eine eigene „Dropbox-App“,
+genau wie bei der ToDo-App.
+
+## 1. Dropbox-App anlegen (einmalig, ca. 3 Minuten)
+
+1. https://www.dropbox.com/developers/apps öffnen und anmelden.
+2. **„Create app“** klicken.
+   - **Choose an API:** „Scoped access“
+   - **Choose the type of access:** **„App folder“**
+   - **Name your app:** `Ralfs Rezepte App` (bei Dropbox angelegt als „Ralf REZEPTE App“)
+   - **„Create app“** klicken.
+3. Reiter **„Permissions“**: Diese Haken setzen und unten **„Submit“** klicken:
+   - `files.metadata.read`
+   - `files.content.read`
+   - `files.content.write`
+4. Reiter **„Settings“**:
+   - Unter **„OAuth 2 → Redirect URIs“** eintragen und jeweils **„Add“** klicken:
+     `http://localhost:5180/`
+     (später kommt noch die Adresse der veröffentlichten App dazu)
+   - **„Allow public clients (Implicit Grant & PKCE)“** muss auf **„Allow“** stehen.
+   - Den **„App key“** kopieren. Das **„App secret“** wird nicht gebraucht.
+5. Den App key in `app/src/config.ts` bei `DROPBOX_APP_KEY` eintragen (oder Claude geben).
+
+## 2. Verbinden
+
+1. App starten (`npm run dev`) und http://localhost:5180 öffnen.
+2. Oben rechts auf die Statusanzeige (⚙) → **„Mit Dropbox verbinden“** → anmelden → **„Zulassen“**.
+3. Dropbox legt jetzt den Ordner `Apps/Ralf REZEPTE App` an.
+
+## 3. Rezepte hochladen
+
+```
+npm run nach-dropbox
+```
+
+kopiert alle Rezepte und Bilder in den Dropbox-Ordner am PC (`T:\Cloudspace\Dropbox\Apps\Ralfs Rezepte App`).
+Der Dropbox-Client lädt sie hoch. Neue Importe (`tools/speichern.ts`) werden ab dann automatisch mitkopiert.
+
+## Gut zu wissen
+
+| Thema | Erklärung |
+|---|---|
+| **Abgleich** | Beim Öffnen der App, beim Zurückwechseln zur App und jede Minute. Bewertungen gehen ca. 1 Sekunde nach dem Klick nach Dropbox. |
+| **Offline** | Einmal angesehene Rezepte und Bilder bleiben im Gerät gespeichert und sind ohne Internet da. |
+| **Bewertungen** | Liegen in `bewertungen.json` im Dropbox-Ordner. Bewerten zwei Geräte gleichzeitig, bleibt je Rezept die neuere Bewertung. |
+| **Rezepte** | Werden am PC erzeugt (Import über Claude Code) und nur von dort in die Dropbox kopiert. Die App liest sie nur. |
+| **Datenschutz** | Die veröffentlichte App enthält keine Rezepte. Ohne Dropbox-Anmeldung zeigt sie nichts an. |

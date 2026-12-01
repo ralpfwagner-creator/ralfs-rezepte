@@ -1,0 +1,6 @@
+node_modules/
+dist/
+# Rezepte, Bilder und der OneNote-Export sind privat und gehören nicht ins (öffentliche) Repository
+data/
+import/
+.claude/settings.local.json

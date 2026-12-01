@@ -1,0 +1,200 @@
+:root {
+  --grund: #faf6f0;
+  --flaeche: #ffffff;
+  --text: #2b2520;
+  --leise: #7a6f66;
+  --linie: #e8dfd4;
+  --akzent: #b4532a;
+  --akzent-hell: #f6e3d8;
+  --gold: #e0a10b;
+  --r-aus: #d9d2c9;
+  color-scheme: light dark;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--grund);
+  color: var(--text);
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --grund: #1c1917;
+    --flaeche: #27221f;
+    --text: #f0ebe5;
+    --leise: #a8998b;
+    --linie: #3b342f;
+    --akzent: #e07b4c;
+    --akzent-hell: #3d2a20;
+    --gold: #f5b21a;
+    --r-aus: #4a423c;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--akzent); }
+button, select, input { font: inherit; color: inherit; }
+
+.seite {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 3rem max(1rem, env(safe-area-inset-left));
+}
+.hinweis { padding: 2rem; text-align: center; color: var(--leise); }
+
+/* Liste */
+.kopf {
+  position: sticky; top: 0; z-index: 2;
+  background: var(--grund);
+  padding: 0.5rem 0 0.75rem;
+  margin: 0 -0.25rem;
+  padding-inline: 0.25rem;
+}
+.titelzeile { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; }
+.titelzeile h1 { margin: 0; font-size: 1.6rem; color: var(--akzent); }
+
+/* Sync-Anzeige und Einstellungen */
+.sync {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  border: 1px solid var(--linie); background: var(--flaeche); border-radius: 999px;
+  padding: 0.3rem 0.7rem; font-size: 0.8rem; color: var(--leise); cursor: pointer; white-space: nowrap;
+}
+.sync .punkt { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--r-aus); }
+.sync-synchron .punkt { background: #3aa35b; }
+.sync-laeuft .punkt { background: var(--gold); }
+.sync-fehler .punkt { background: #d64545; }
+.sync-offline .punkt, .sync-lokal .punkt { background: #7c8aa5; }
+.dialog-hintergrund { position: fixed; inset: 0; z-index: 10; background: rgba(0, 0, 0, 0.45); display: grid; place-items: center; padding: 1rem; }
+.dialog {
+  position: relative; width: min(440px, 100%);
+  background: var(--flaeche); border: 1px solid var(--linie); border-radius: 16px;
+  padding: 1.2rem 1.3rem 1.3rem; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); line-height: 1.5;
+}
+.dialog h2 { margin: 0 0 0.6rem; color: var(--akzent); font-size: 1.2rem; }
+.dialog-zu { position: absolute; top: 0.6rem; right: 0.7rem; border: none; background: none; font-size: 1.1rem; cursor: pointer; color: var(--leise); }
+.dialog code { font-size: 0.85em; background: var(--akzent-hell); padding: 0.05rem 0.3rem; border-radius: 4px; }
+.leise { color: var(--leise); }
+.fehler { color: #d64545; }
+.knoepfe { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+.knopf { border: none; background: var(--akzent); color: #fff; border-radius: 10px; padding: 0.55rem 1rem; cursor: pointer; font-weight: 600; }
+.knopf.leise { background: transparent; color: var(--leise); border: 1px solid var(--linie); }
+.suche {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  background: var(--flaeche);
+  font-size: 1rem;
+}
+.suche:focus { outline: 2px solid var(--akzent); outline-offset: -1px; }
+.leiste { display: flex; gap: 0.5rem; align-items: flex-start; margin-top: 0.6rem; }
+.chips { display: flex; gap: 0.35rem; overflow-x: auto; flex: 1; scrollbar-width: none; padding-bottom: 2px; }
+.chip {
+  flex: none;
+  border: 1px solid var(--linie);
+  background: var(--flaeche);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.chip small { color: var(--leise); }
+.chip.an { background: var(--akzent); border-color: var(--akzent); color: #fff; }
+.chip.an small { color: rgba(255, 255, 255, 0.8); }
+.leiste select { border: 1px solid var(--linie); background: var(--flaeche); border-radius: 8px; padding: 0.3rem 0.4rem; }
+.anzahl { color: var(--leise); font-size: 0.85rem; margin: 0.25rem 0 0.75rem; }
+
+.raster {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 42vw), 1fr));
+}
+.karte {
+  display: block; height: 100%;
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+  border-radius: 14px;
+  overflow: hidden;
+  color: inherit; text-decoration: none;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.karte:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08); }
+.vorschau { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.bild-laedt { background: var(--akzent-hell); }
+.ohne-bild {
+  display: grid; place-items: center;
+  background: var(--akzent-hell); color: var(--akzent);
+  font-size: 3rem; font-weight: 700;
+}
+.karte-text { padding: 0.6rem 0.75rem 0.7rem; display: grid; gap: 0.3rem; }
+.karte-text strong { font-size: 1rem; line-height: 1.25; }
+.karte-meta { display: flex; justify-content: space-between; gap: 0.5rem; color: var(--leise); font-size: 0.82rem; }
+
+/* Bewertung wie in der Movie App */
+.bewertung { display: inline-flex; align-items: center; gap: 0.05em; font-weight: 800; line-height: 1; }
+.bewertung .r { color: var(--r-aus); }
+.bewertung .r.an { color: var(--gold); text-shadow: 0 0 6px rgba(245, 178, 26, 0.35); }
+.bewertung.gross {
+  font-size: 1.2rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 20px;
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+}
+.bewertung button.r {
+  background: none; border: none; font: inherit;
+  padding: 0.1rem 0.2rem; cursor: pointer;
+  transition: transform 0.15s, color 0.15s;
+}
+.bewertung button.r:hover { transform: scale(1.2); }
+
+/* Rezept */
+.zurueck { display: inline-block; padding: 0.4rem 0; text-decoration: none; font-weight: 600; }
+.rezept h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); margin: 0.4rem 0 0.2rem; line-height: 1.15; }
+.untertitel { margin: 0 0 0.6rem; color: var(--leise); font-size: 1.1rem; }
+.meta { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin: 0.6rem 0 1rem; }
+.marke { background: var(--akzent-hell); color: var(--akzent); border-radius: 999px; padding: 0.2rem 0.7rem; font-size: 0.85rem; font-weight: 600; }
+.zeit { color: var(--leise); font-size: 0.85rem; }
+.titelbild { display: block; width: 100%; max-height: 520px; object-fit: cover; border-radius: 16px; }
+div.titelbild { aspect-ratio: 16 / 9; }
+
+.spalten { display: grid; grid-template-columns: minmax(260px, 1fr) 2fr; gap: 2rem; margin-top: 1.5rem; }
+@media (max-width: 760px) { .spalten { grid-template-columns: 1fr; gap: 0.5rem; } }
+.rezept h2 { font-size: 1.2rem; margin: 0 0 0.75rem; color: var(--akzent); }
+.rezept h3 { font-size: 0.95rem; margin: 1rem 0 0.3rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--leise); }
+
+.portionen { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
+.portionen button {
+  width: 2.2rem; height: 2.2rem;
+  border-radius: 50%;
+  border: 1px solid var(--linie);
+  background: var(--flaeche);
+  font-size: 1.2rem; cursor: pointer;
+}
+.portionen span { min-width: 6.5rem; text-align: center; }
+.portionen .zuruecksetzen { width: auto; height: auto; border-radius: 999px; font-size: 0.8rem; padding: 0.25rem 0.6rem; color: var(--leise); }
+
+.zutaten table { border-collapse: collapse; width: 100%; }
+.zutaten td { padding: 0.35rem 0; border-bottom: 1px solid var(--linie); vertical-align: top; }
+.zutaten td.menge { white-space: nowrap; padding-right: 0.9rem; text-align: right; font-weight: 600; width: 1%; }
+.zutat-hinweis { color: var(--leise); }
+.zutaten tr.gruppe th {
+  text-align: left; padding: 1rem 0 0.3rem;
+  font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--leise);
+  border-bottom: 1px solid var(--linie);
+}
+.zutaten tr.gruppe:first-child th { padding-top: 0.2rem; }
+
+.zubereitung ol { padding-left: 1.4rem; margin: 0 0 1.5rem; }
+.zubereitung li { margin-bottom: 0.9rem; line-height: 1.55; padding-left: 0.3rem; }
+.zubereitung li::marker { color: var(--akzent); font-weight: 700; }
+.notizen { white-space: pre-line; line-height: 1.5; background: var(--flaeche); border: 1px solid var(--linie); border-radius: 12px; padding: 0.8rem 1rem; }
+
+.quelle { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--linie); color: var(--leise); font-size: 0.9rem; }
+.quelle p { margin: 0.3rem 0; }
+.quelle .klein { font-size: 0.8rem; }
+.tag { margin-right: 0.6rem; }
+
+@media (max-width: 500px) {
+  .raster { gap: 0.6rem; }
+  .karte-text { padding: 0.45rem 0.55rem 0.55rem; }
+  .karte-text strong { font-size: 0.9rem; }
+  .karte-meta { flex-direction: column; gap: 0.15rem; }
+}
