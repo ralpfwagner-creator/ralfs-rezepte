@@ -1,5 +1,7 @@
 # Dropbox einrichten
 
+**Adresse der App:** https://ralpfwagner-creator.github.io/ralfs-rezepte/
+
 Die App speichert Rezepte, Bilder und Bewertungen in deiner Dropbox im Ordner
 `Dropbox/Apps/Ralf REZEPTE App/`. Dafür braucht es einmalig eine eigene „Dropbox-App“,
 genau wie bei der ToDo-App.
@@ -18,8 +20,8 @@ genau wie bei der ToDo-App.
    - `files.content.write`
 4. Reiter **„Settings“**:
    - Unter **„OAuth 2 → Redirect URIs“** eintragen und jeweils **„Add“** klicken:
-     `http://localhost:5180/`
-     (später kommt noch die Adresse der veröffentlichten App dazu)
+     `http://localhost:5180/` (zum Entwickeln am PC)
+     `https://ralpfwagner-creator.github.io/ralfs-rezepte/` (die veröffentlichte App)
    - **„Allow public clients (Implicit Grant & PKCE)“** muss auf **„Allow“** stehen.
    - Den **„App key“** kopieren. Das **„App secret“** wird nicht gebraucht.
 5. Den App key in `app/src/config.ts` bei `DROPBOX_APP_KEY` eintragen (oder Claude geben).
