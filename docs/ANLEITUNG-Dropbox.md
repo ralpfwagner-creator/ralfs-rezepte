@@ -36,7 +36,7 @@ genau wie bei der ToDo-App.
 npm run nach-dropbox
 ```
 
-kopiert alle Rezepte und Bilder in den Dropbox-Ordner am PC (`T:\Cloudspace\Dropbox\Apps\Ralfs Rezepte App`).
+kopiert alle Rezepte und Bilder in den Dropbox-Ordner am PC (`T:\Cloudspace\Dropbox\Apps\Ralf REZEPTE App`).
 Der Dropbox-Client lädt sie hoch. Neue Importe (`tools/speichern.ts`) werden ab dann automatisch mitkopiert.
 
 ## Gut zu wissen
