@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useIndex, useBewertungen, nachAnmeldung, quelle } from "./daten.ts";
-import { Liste, type Filter } from "./Liste.tsx";
+import { Liste, OHNE_FILTER, type Filter } from "./Liste.tsx";
 import { RezeptAnsicht } from "./RezeptAnsicht.tsx";
 import { Einstellungen, SyncAnzeige } from "./Einstellungen.tsx";
 
@@ -18,7 +18,7 @@ function Haupt({ anmeldeFehler }: { anmeldeFehler: string | null }) {
   const { daten, fehler } = useIndex();
   const bewertungen = useBewertungen();
   const [pfad, setPfad] = useState(route);
-  const [filter, setFilter] = useState<Filter>({ suche: "", kategorie: null, nachgekocht: false, sortierung: "titel" });
+  const [filter, setFilter] = useState<Filter>(OHNE_FILTER);
   const [scrollListe, setScrollListe] = useState(0);
   const [einstellungen, setEinstellungen] = useState(!!anmeldeFehler || quelle() === "keine");
 

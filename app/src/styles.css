@@ -84,7 +84,20 @@ button, select, input { font: inherit; color: inherit; }
   font-size: 1rem;
 }
 .suche:focus { outline: 2px solid var(--akzent); outline-offset: -1px; }
-.leiste { display: flex; gap: 0.5rem; align-items: flex-start; margin-top: 0.6rem; }
+/* „Alle“ + Auswahlfelder Gang · Land · Koch · Art · Bewertung: eine Zeile, auf dem iPhone 3 × 2 */
+.auswahlfelder { display: grid; grid-template-columns: auto repeat(5, minmax(0, 1fr)); gap: 0.4rem; margin-top: 0.6rem; }
+@media (max-width: 560px) { .auswahlfelder { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.auswahlfelder .alle { align-self: end; padding-block: 0.45rem; font-size: 0.95rem; }
+.auswahl { display: flex; flex-direction: column; gap: 0.15rem; font-size: 0.75rem; color: var(--leise); min-width: 0; }
+.auswahl select {
+  width: 100%; min-width: 0;
+  border: 1px solid var(--linie); background: var(--flaeche); color: var(--text);
+  border-radius: 8px; padding: 0.4rem 0.45rem; font-size: 0.95rem;
+}
+.auswahl.an span { color: var(--akzent); font-weight: 600; }
+.auswahl.an select { border-color: var(--akzent); outline: 1px solid var(--akzent); outline-offset: -1px; }
+.leiste { display: flex; gap: 0.5rem; align-items: center; justify-content: space-between; margin-top: 0.6rem; }
+.leiste .anzahl { margin: 0; }
 .chips { display: flex; gap: 0.35rem; overflow-x: auto; flex: 1; scrollbar-width: none; padding-bottom: 2px; }
 .chip {
   flex: none;

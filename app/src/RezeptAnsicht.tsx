@@ -25,7 +25,8 @@ export function RezeptAnsicht({ rezept: r, bildVersion, bewertungen }: Props) {
       <div className="meta">
         <Bewertung wert={bewertungen.lies(r)} gross onChange={w => bewertungen.setze(r.id, w)} />
         {istNachgekocht(r) && <span className="marke nachgekocht">🥄 Nachgekocht</span>}
-        {r.kategorien.map(k => <span key={k} className="marke">{k}</span>)}
+        {[...new Set([...(r.gang ?? []), ...(r.art ?? [])].length ? [...(r.gang ?? []), ...(r.art ?? [])] : r.kategorien)]
+          .map(k => <span key={k} className="marke">{k}</span>)}
         {r.land && <span className="marke land">{r.land}</span>}
         {r.koch && <span className="marke">von {r.koch}</span>}
         {r.zeiten.arbeitMin && <span className="zeit">Arbeit {dauer(r.zeiten.arbeitMin)}</span>}

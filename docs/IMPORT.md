@@ -18,15 +18,18 @@ alles in den Dropbox-App-Ordner.
 
 | Thema | Regel |
 |---|---|
-| **🥄 im OneNote-Titel** | Heißt „schon nachgekocht“. Wird zum Tag `nachgekocht` (App: Filter „🥄 Nachgekocht“). Der 🥄 kommt nicht in den Titel. |
+| **🥄 im OneNote-Titel** | Heißt „schon nachgekocht“. Wird zum Tag `nachgekocht` (App: Auswahlfeld Bewertung → „🥄 Getestet“). Der 🥄 kommt nicht in den Titel. |
 | **Länder-Präfix** („ITALIEN _ …“, „MAROKKO Tajine _ …“) | Wird zu `land`, nicht in den Titel übernommen. |
 | **Land ohne Präfix** | Nur eintragen, wenn es eindeutig ist (z. B. Bolo de chocolate → Portugal). Sonst `null`. |
+| **Gang** (`gang`, App-Auswahlfeld) | Eines oder mehrere aus Vorspeise, Hauptgang, Beilage, Dessert, Salat (`shared/auswahl.ts`). Raclette-Pfännchen = Hauptgang, Suppe ohne Hauptgericht = Vorspeise, Kuchen/Torten = Dessert. Dressings, Saucen, Dips, Getränke, Toasts/Snacks: leer lassen. |
+| **Art** (`art`, App-Auswahlfeld) | Was für ein Gericht, mehrere möglich (Raclette + Fisch, Tajine + Fleisch). Nur Werte aus `ARTEN` in `shared/auswahl.ts`. Fleisch schließt Geflügel und Wild ein, Fisch auch Garnelen. Speck/Schinken als Nebenzutat macht kein Fleischgericht. „Gemüse“ nur für fleisch- und fischlose Gerichte ohne andere passende Art. „Vegetarisch“ für jedes herzhafte Rezept ohne Fleisch und Fisch – auch versteckt (Brühe vom Huhn, Fischsauce, Anchovis, Worcestershire, Gelatine); Süßes und Getränke bekommen es nicht. |
+| **Koch** (`koch`, App-Auswahlfeld) | Person mit vollem Namen, die als Urheber genannt ist (Jamie Oliver, Yotam Ottolenghi, Kochbuch- oder Kolumnenautor). Nur ein Vorname („Sven“) gehört in `quelle.autor`, nicht in `koch`. Nichts erfinden. |
 | **Portionen unbekannt** | Nicht erfinden. Sinnvolle Einheit mit Anzahl 1: „Rezept“, „Kuchen“, „Schüssel“. |
 | **Portionen als Bereich** („3–4“) | Obere Zahl nehmen, Original in den Notizen vermerken. |
 | **Bild** | Foto des Gerichts, kein Scan. Fotos aus Screenshots mit `bildAusschnitt` ausschneiden, Wasserzeichen und Ränder weglassen. Kein Foto → `bildQuelle: null`. |
 | **Zubereitung** | In Schritte gliedern, sprachlich glätten, Inhalt nicht ändern. |
 | **Tipps, Varianten, Kalorien** | In `notizen`. |
 | **erstellt** | Erstellungsdatum der OneNote-Seite (`import/onenote/index.json`). |
-| **Keine Rezepte** (nur Titelbild, Artikel ohne Rezept) | Mit `{ "_ordner": "…", "_ueberspringen": "Grund" }` als übersprungen markieren, dann gilt die Seite nicht mehr als offen. Noch zu klären: „Schärfste Chili der Welt“, „Steak Doneness“. |
+| **Keine Rezepte** (nur Titelbild, Artikel ohne Rezept) | Mit `{ "_ordner": "…", "_ueberspringen": "Grund" }` als übersprungen markieren, dann gilt die Seite nicht mehr als offen. „Schärfste Chili der Welt“ und „Steak Doneness“ sind so übersprungen. |
 | **Mehrere Rezepte auf einer Seite** | Das vollständigste übernehmen. Kurze Varianten in die Notizen, unvollständige dort nur erwähnen. |
 | **Fehlende oder widersprüchliche Angaben** | Nicht raten. Weglassen oder ohne Menge aufnehmen und in den Notizen erklären. |

@@ -8,6 +8,10 @@ export const KATEGORIEN = [
   "Brot", "Kuchen", "Gebäck", "Dessert", "Frühstück", "Getränk", "Grundrezept",
 ] as const;
 
+// Auswahlfelder „Gang“ und „Art“ der App
+import { GAENGE, ARTEN } from "./auswahl.ts";
+export { GAENGE, ARTEN };
+
 /** Eine Zutat. menge=null bei „Salz“, „etwas Öl“ usw. – die wird beim Umrechnen nicht verändert. */
 export const Zutat = z.object({
   menge: z.number().positive().nullable(),       // 0.5 statt „1/2“
@@ -50,9 +54,11 @@ export const Rezept = z.object({
     gesamtMin: z.number().int().nonnegative().nullable(),
   }),
   kategorien: z.array(z.enum(KATEGORIEN)).min(1),
+  gang: z.array(z.enum(GAENGE)).default([]),     // Auswahlfeld „Gang“
+  art: z.array(z.enum(ARTEN)).default([]),       // Auswahlfeld „Art“
   tags: z.array(z.string()),                     // frei: „vegetarisch“, „vegan“, „scharf“, „Tajine“ …
   land: z.string().nullable(),                   // deutscher Ländername: „Israel“, „Italien“
-  koch: z.string().nullable(),                   // „Yotam Ottolenghi“, „Jamie Oliver“
+  koch: z.string().nullable(),                   // Auswahlfeld „Koch“: genannte Person mit vollem Namen („Jamie Oliver“)
   quelle: Quelle,
   notizen: z.string().nullable(),                // eigene Anmerkungen, Tipps, Varianten
   bewertung: z.number().int().min(0).max(3),     // 0–3 wie in der Movie App
