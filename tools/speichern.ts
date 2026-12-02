@@ -3,7 +3,8 @@
 // Aufruf: npx tsx tools/speichern.ts <entwuerfe.json>
 // Die Datei enthält ein Rezept oder eine Liste. Zusatzfelder je Entwurf:
 //   "_ordner":        Seitenordner unter import/onenote (füllt quelle.importiertAus und den Import-Status)
-//   "bildQuelle":     Bilddatei in diesem Ordner, null = kein Bild
+//   "_eingang":       Datei aus dem App-Eingang (voller Pfad, siehe tools/eingang.ts); kommt danach nach eingang/erledigt
+//   "bildQuelle":     Bilddatei im _ordner bzw. neben der _eingang-Datei oder ein voller Pfad; null = kein Bild
 //   "bildAusschnitt": {links, oben, breite, hoehe} in Pixeln, um ein Foto aus einem Screenshot zu schneiden
 // Zutaten dürfen in Kurzschreibweise stehen: "600 g | Tomaten | frisch oder aus der Dose"
 //   Mengenteil leer ("| Salz") → keine Menge, wird nicht umgerechnet; "=1 Prise | Salz" → Menge bleibt fest
@@ -12,31 +13,15 @@ import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import { Rezept } from "../shared/rezept.ts";
+import { zutatAusText } from "../shared/zutattext.ts";
 import { baueIndex } from "./index.ts";
 import { nachDropbox } from "./nach-dropbox.ts";
 
 const IMPORT = path.resolve("import/onenote");
 const ZIEL = path.resolve("data/rezepte");
 
-const zahl = (s: string) => {
-  s = s.trim().replace(",", ".");
-  const m = /^(\d+)\s+(\d+)\/(\d+)$/.exec(s);
-  if (m) return Number(m[1]) + Number(m[2]) / Number(m[3]);
-  const b = /^(\d+)\/(\d+)$/.exec(s);
-  return b ? Number(b[1]) / Number(b[2]) : Number(s);
-};
-
 function zutat(z: unknown) {
-  if (typeof z !== "string") return z;
-  const [mengeTeil = "", name = "", hinweis = ""] = z.split("|").map(t => t.trim());
-  let fest = false, menge: number | null = null, mengeBis: number | null = null, einheit: string | null = null;
-  let mt = mengeTeil;
-  if (mt.startsWith("=")) { fest = true; mt = mt.slice(1).trim(); }
-  const m = /^((?:\d+\s+)?\d+(?:[.,]\d+)?(?:\/\d+)?)(?:\s*[-–]\s*(\d+(?:[.,]\d+)?(?:\/\d+)?))?\s*(.*)$/.exec(mt);
-  if (mt && m) { menge = zahl(m[1]); mengeBis = m[2] ? zahl(m[2]) : null; einheit = m[3] || null; }
-  else if (mt) { einheit = mt; }
-  if (Number.isNaN(menge)) throw new Error(`Menge nicht lesbar: ${z}`);
-  return { menge, mengeBis, einheit, name, hinweis: hinweis || null, skalieren: menge !== null && !fest };
+  return typeof z === "string" ? zutatAusText(z) : z;
 }
 
 // Fortschritt merken, damit spätere Sitzungen wissen, was schon importiert ist
@@ -54,13 +39,14 @@ async function speichere(roh: any): Promise<boolean> {
     console.log(`ÜBERSPRUNGEN ${roh._ordner} (${roh._ueberspringen})`);
     return true;
   }
-  const { _ordner, bildQuelle, bildAusschnitt, ...r } = roh;
+  const { _ordner, _eingang, bildQuelle, bildAusschnitt, ...r } = roh;
+  if (_eingang && !fs.existsSync(_eingang)) throw new Error(`Eingangsdatei nicht gefunden: ${_eingang}`);
   // Ordnernamen aus OneNote können Umlaute zerlegt (NFD) enthalten – passend auflösen
   const finde = (basis: string, name: string) =>
     fs.readdirSync(basis).find(n => n.normalize("NFC") === name.normalize("NFC")) ?? name;
   const quellordner = _ordner
     ? _ordner.split("/").reduce((p: string, teil: string) => path.join(p, finde(p, teil)), IMPORT)
-    : null;
+    : _eingang ? path.dirname(_eingang) : null;
 
   for (const g of r.zutatenGruppen ?? []) { g.titel ??= null; g.zutaten = g.zutaten.map(zutat); }
   const jetzt = new Date().toISOString();
@@ -72,6 +58,7 @@ async function speichere(roh: any): Promise<boolean> {
     const [abschnitt, seite] = _ordner.split("/");
     r.quelle.importiertAus = `OneNote: Rezepte / ${abschnitt} / ${seite.replace(/^\d+_/, "")}`;
   }
+  if (_eingang && !r.quelle.importiertAus) r.quelle.importiertAus = `App-Import: ${path.basename(_eingang)}`;
   r.bild = bildQuelle ? "bild.jpg" : null;
 
   const ergebnis = Rezept.safeParse(r);
@@ -82,8 +69,8 @@ async function speichere(roh: any): Promise<boolean> {
   const ordner = path.join(ZIEL, r.id);
   fs.mkdirSync(ordner, { recursive: true });
   if (bildQuelle) {
-    if (!quellordner) throw new Error(`${r.id}: bildQuelle ohne _ordner`);
-    let img = sharp(path.join(quellordner, bildQuelle)).rotate();
+    if (!quellordner && !path.isAbsolute(bildQuelle)) throw new Error(`${r.id}: bildQuelle ohne _ordner/_eingang`);
+    let img = sharp(path.isAbsolute(bildQuelle) ? bildQuelle : path.join(quellordner!, bildQuelle)).rotate();
     if (bildAusschnitt) img = img.extract({ left: bildAusschnitt.links, top: bildAusschnitt.oben, width: bildAusschnitt.breite, height: bildAusschnitt.hoehe });
     const buf = await img.toBuffer();
     await sharp(buf).resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 82, mozjpeg: true }).toFile(path.join(ordner, "bild.jpg"));
@@ -94,6 +81,11 @@ async function speichere(roh: any): Promise<boolean> {
   fs.writeFileSync(path.join(ordner, "rezept.json"), JSON.stringify(ergebnis.data, null, 2), "utf8");
 
   if (_ordner) merkeStatus(_ordner, r.id);
+  if (_eingang) { // erledigt: aus dem Eingang räumen, damit die App sie nicht mehr als wartend zeigt
+    const erledigt = path.join(path.dirname(_eingang), "erledigt");
+    fs.mkdirSync(erledigt, { recursive: true });
+    fs.renameSync(_eingang, path.join(erledigt, path.basename(_eingang)));
+  }
   console.log(`OK ${r.id}${bildQuelle ? " (mit Bild)" : ""}`);
   return true;
 }

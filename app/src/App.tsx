@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { useIndex, useBewertungen, nachAnmeldung, quelle } from "./daten.ts";
 import { Liste, OHNE_FILTER, type Filter } from "./Liste.tsx";
 import { RezeptAnsicht } from "./RezeptAnsicht.tsx";
+import { Bearbeiten } from "./Bearbeiten.tsx";
+import { ImportKnopf } from "./Import.tsx";
 import { Einstellungen, SyncAnzeige } from "./Einstellungen.tsx";
 
-// Einfache Navigation über den Hash: #/ = Liste, #/r/<id> = Rezept
+// Einfache Navigation über den Hash: #/ = Liste, #/r/<id> = Rezept, #/r/<id>/bearbeiten = Rezept bearbeiten
 const route = () => decodeURIComponent(location.hash.replace(/^#\/?/, ""));
 
 export function App() {
@@ -29,24 +31,31 @@ function Haupt({ anmeldeFehler }: { anmeldeFehler: string | null }) {
   }, []);
 
   const dialog = einstellungen && <Einstellungen fehler={anmeldeFehler} schliessen={() => setEinstellungen(false)} />;
-  const kopfLeiste = <SyncAnzeige oeffnen={() => setEinstellungen(true)} />;
+  const kopfLeiste = (
+    <div className="kopf-knoepfe">
+      {quelle() !== "keine" && <ImportKnopf />}
+      <SyncAnzeige oeffnen={() => setEinstellungen(true)} />
+    </div>
+  );
 
   if (!daten) {
     return (
       <div className="seite">
-        <header className="titelzeile"><h1>Ralfs Rezepte</h1>{kopfLeiste}</header>
+        <header className="titelzeile"><h1><img className="logo" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" />Ralfs Rezepte</h1>{kopfLeiste}</header>
         <p className="hinweis">{fehler ? `Rezepte konnten nicht geladen werden: ${fehler}` : quelle() === "keine" ? "Noch nicht mit Dropbox verbunden." : "Lade Rezepte …"}</p>
         {dialog}
       </div>
     );
   }
 
-  const id = pfad.startsWith("r/") ? pfad.slice(2) : null;
+  const [, id = null, aktion = null] = /^r\/([^/]+)(?:\/(bearbeiten))?$/.exec(pfad) ?? [];
   const rezept = id ? daten.rezepte.find(r => r.id === id) : null;
 
   return (
     <>
-      {rezept
+      {rezept && aktion === "bearbeiten"
+        ? <Bearbeiten key={rezept.id} rezept={rezept} bildVersion={daten.bilder[rezept.id]} alle={daten.rezepte} />
+        : rezept
         ? <RezeptAnsicht rezept={rezept} bildVersion={daten.bilder[rezept.id]} bewertungen={bewertungen} />
         : <Liste index={daten} filter={filter} setFilter={setFilter} bewertungen={bewertungen}
             scroll={scrollListe} merkeScroll={setScrollListe} kopfLeiste={kopfLeiste} />}

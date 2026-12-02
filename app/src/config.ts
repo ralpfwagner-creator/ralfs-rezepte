@@ -6,6 +6,9 @@ export const DROPBOX_APP_KEY = '7jdq6w1u3zpy1nq';
 //   index.json               alle Rezepte (schreibt tools/nach-dropbox.ts vom PC aus)
 //   rezepte/<id>/bild.jpg     Titelbild, bild_klein.jpg = Vorschaubild
 //   bewertungen.json         eigene Bewertungen (schreibt die App)
+//   rezepte/<id>/rezept.json  einzelnes Rezept; in der App bearbeitete holt tools/nach-dropbox.ts zurück nach data/
 export const DBX_INDEX = '/index.json';
 export const DBX_BEWERTUNGEN = '/bewertungen.json';
+// Import aus der App: Fotos/PDFs landen hier und werden am PC mit Claude Code zu Rezepten (danach in eingang/erledigt)
+export const DBX_EINGANG = '/eingang';
 export const dbxBild = (id: string, klein: boolean) => `/rezepte/${id}/${klein ? 'bild_klein.jpg' : 'bild.jpg'}`;

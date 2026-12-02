@@ -33,3 +33,16 @@ alles in den Dropbox-App-Ordner.
 | **Keine Rezepte** (nur Titelbild, Artikel ohne Rezept) | Mit `{ "_ordner": "…", "_ueberspringen": "Grund" }` als übersprungen markieren, dann gilt die Seite nicht mehr als offen. „Schärfste Chili der Welt“ und „Steak Doneness“ sind so übersprungen. |
 | **Mehrere Rezepte auf einer Seite** | Das vollständigste übernehmen. Kurze Varianten in die Notizen, unvollständige dort nur erwähnen. |
 | **Fehlende oder widersprüchliche Angaben** | Nicht raten. Weglassen oder ohne Menge aufnehmen und in den Notizen erklären. |
+
+## Eingang aus der App
+
+In der App legt „＋ Import“ Fotos, Screenshots oder PDFs in den Eingang
+(Dropbox: `Apps/Ralf REZEPTE App/eingang`, ohne Dropbox: `import/eingang`).
+
+1. `npx tsx tools/eingang.ts` listet die wartenden Dateien mit vollem Pfad.
+2. Datei lesen (Bild direkt ansehen, PDF seitenweise) und einen Entwurf nach den Regeln oben schreiben.
+   - `"_eingang"`: voller Pfad der Datei
+   - `quelle.art`: `"foto"` bzw. `"pdf"`; Kochbuch/Seite in `quelle.name`/`quelle.seite`, wenn erkennbar
+   - `bildQuelle`: die Datei selbst (Foto vom Gericht, ggf. mit `bildAusschnitt`) oder `null`
+3. `npx tsx tools/speichern.ts <entwurf.json>` legt das Rezept an, setzt `importiertAus` auf
+   „App-Import: …“ und verschiebt die Datei nach `eingang/erledigt`.

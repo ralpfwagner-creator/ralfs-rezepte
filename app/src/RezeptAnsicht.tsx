@@ -18,7 +18,10 @@ export function RezeptAnsicht({ rezept: r, bildVersion, bewertungen }: Props) {
 
   return (
     <article className="seite rezept">
-      <nav><a href="#/" className="zurueck">‹ Alle Rezepte</a></nav>
+      <nav className="rezept-nav">
+        <a href="#/" className="zurueck">‹ Alle Rezepte</a>
+        <a href={`#/r/${r.id}/bearbeiten`} className="knopf leise">✎ Bearbeiten</a>
+      </nav>
 
       <h1>{r.titel}</h1>
       {r.untertitel && <p className="untertitel">{r.untertitel}</p>}

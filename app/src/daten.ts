@@ -5,7 +5,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { Rezept } from "../../shared/rezept.ts";
 import * as dbx from "./dropbox.ts";
-import { DBX_INDEX, DBX_BEWERTUNGEN, dbxBild } from "./config.ts";
+import { DBX_INDEX, DBX_BEWERTUNGEN, DBX_EINGANG, dbxBild } from "./config.ts";
 
 export type Index = { formatVersion: 1; rezepte: Rezept[]; bilder: Record<string, string> };
 export type Quelle = "dropbox" | "lokal" | "keine";
@@ -223,6 +223,83 @@ export async function trennen() {
   index.set(null);
   status.set({ zustand: quelle() === "lokal" ? "lokal" : "getrennt" });
   void synchronisiere().catch(() => {});
+}
+
+// ---------- Rezept bearbeiten ----------
+// Mit Dropbox: Bilder und rezept.json in den Rezeptordner, dann index.json aktualisieren (mit rev gegen
+// gleichzeitige Änderungen). Am PC holt tools/nach-dropbox.ts die Änderung zurück nach data/.
+// Lokal (Dev-Server): direkt nach data/, der Dev-Server baut den Index neu.
+export type NeuesBild = { gross: Blob; klein: Blob };
+
+async function legeAb(url: string, inhalt: BodyInit) {
+  const r = await fetch(url, { method: "PUT", body: inhalt });
+  if (!r.ok) throw new Error(`Speichern fehlgeschlagen (HTTP ${r.status}): ${await r.text()}`);
+}
+
+export async function speichereRezept(rezept: Rezept, bild: NeuesBild | null): Promise<void> {
+  const id = rezept.id;
+  const neu: Rezept = { ...rezept, bild: bild ? "bild.jpg" : rezept.bild, geaendert: new Date().toISOString() };
+  const json = JSON.stringify(neu, null, 2);
+  const q = quelle();
+  if (q === "lokal") {
+    if (bild) { await legeAb(`/daten/rezepte/${id}/bild.jpg`, bild.gross); await legeAb(`/daten/rezepte/${id}/bild_klein.jpg`, bild.klein); }
+    await legeAb(`/daten/rezepte/${id}/rezept.json`, json);
+    const r = await fetch("/daten/index.json");
+    index.set(await r.json());
+    return;
+  }
+  if (q !== "dropbox") throw new Error("Zum Speichern erst mit Dropbox verbinden.");
+  const version = bild ? `app-${Date.now().toString(36)}` : null;
+  if (bild) {
+    await dbx.uploadBlob(dbxBild(id, false), bild.gross);
+    await dbx.uploadBlob(dbxBild(id, true), bild.klein);
+    // gleich in den Zwischenspeicher, damit die App das neue Bild nicht erst herunterladen muss
+    await cacheSchreibe(`bilder/${id}/bild.jpg?v=${version}`, bild.gross, "image/jpeg");
+    await cacheSchreibe(`bilder/${id}/bild_klein.jpg?v=${version}`, bild.klein, "image/jpeg");
+  }
+  await dbx.uploadBlob(`/rezepte/${id}/rezept.json`, new Blob([json], { type: "application/json" }));
+  for (let versuch = 0; versuch < 3; versuch++) {
+    const rev = await dbx.getRev(DBX_INDEX);
+    const text = rev ? await dbx.download(DBX_INDEX) : null;
+    const daten: Index = text ? JSON.parse(text) : { formatVersion: 1, rezepte: [], bilder: {} };
+    daten.rezepte = [...daten.rezepte.filter(x => x.id !== id), neu].sort((a, b) => a.titel.localeCompare(b.titel, "de"));
+    if (version) daten.bilder = { ...daten.bilder, [id]: version };
+    try {
+      const neuRev = await dbx.upload(DBX_INDEX, JSON.stringify(daten), rev);
+      await cacheSchreibe("index.json", JSON.stringify({ rev: neuRev, daten }));
+      index.set(daten);
+      return;
+    } catch (e) {
+      if (e instanceof dbx.ConflictError) continue; // anderes Gerät war schneller – neu einlesen und nochmal
+      throw e;
+    }
+  }
+  throw new Error("Rezeptliste: zu viele gleichzeitige Änderungen, bitte nochmal speichern.");
+}
+
+// ---------- Import: Fotos und PDFs in den Eingang ----------
+// Die App liest keine Rezepte aus Bildern. Sie legt die Datei in den Eingang; am PC macht Claude Code
+// daraus ein Rezept (docs/IMPORT.md, Abschnitt „Eingang“). Danach liegt die Datei in eingang/erledigt.
+const sauber = (name: string) => name.normalize("NFC").replace(/[^\p{L}\p{N}._-]+/gu, "_").slice(-80);
+
+export async function legeInEingang(datei: File): Promise<void> {
+  const jetzt = new Date();
+  const stempel = `${jetzt.toISOString().slice(0, 10)}_${jetzt.toTimeString().slice(0, 8).replace(/:/g, "")}`;
+  const name = `${stempel}_${sauber(datei.name || "foto.jpg")}`;
+  const q = quelle();
+  if (q === "lokal") return legeAb(`/daten/eingang/${encodeURIComponent(name)}`, datei);
+  if (q !== "dropbox") throw new Error("Zum Importieren erst mit Dropbox verbinden.");
+  await dbx.uploadBlob(`${DBX_EINGANG}/${name}`, datei, true);
+}
+
+/** Dateien, die im Eingang auf den Import warten. */
+export async function eingang(): Promise<string[]> {
+  const q = quelle();
+  if (q === "lokal") {
+    const r = await fetch("/daten/eingang");
+    return r.ok ? r.json() : [];
+  }
+  return q === "dropbox" ? (await dbx.listFolder(DBX_EINGANG)).sort() : [];
 }
 
 // Rezepte, die Ralf schon nachgekocht hat (in OneNote mit 🥄 markiert)

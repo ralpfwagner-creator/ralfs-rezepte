@@ -181,3 +181,29 @@ export async function downloadBlob(path: string): Promise<Blob | null> {
   if (!r.ok) throw new Error('Dropbox download: ' + r.status);
   return r.blob();
 }
+
+/** Lädt eine Datei hoch und überschreibt eine vorhandene (Bilder, rezept.json).
+ *  Mit umbenennen=true bekommt eine gleichnamige Datei stattdessen einen neuen Namen (Eingang). */
+export async function uploadBlob(path: string, inhalt: Blob, umbenennen = false): Promise<string> {
+  const arg = { path, mode: umbenennen ? { '.tag': 'add' } : { '.tag': 'overwrite' }, autorename: umbenennen, mute: true };
+  const r = await call('https://content.dropboxapi.com/2/files/upload', (tok) => ({
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/octet-stream', 'Dropbox-API-Arg': JSON.stringify(arg) },
+    body: inhalt,
+  }));
+  if (!r.ok) throw new Error('Dropbox upload: ' + r.status + ' ' + (await r.text()));
+  return (await r.json()).rev;
+}
+
+/** Dateinamen in einem Ordner (ohne Unterordner). Leere Liste, wenn es den Ordner nicht gibt. */
+export async function listFolder(path: string): Promise<string[]> {
+  const r = await call('https://api.dropboxapi.com/2/files/list_folder', (tok) => ({
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ path }),
+  }));
+  if (r.status === 409) return [];
+  if (!r.ok) throw new Error('Dropbox list_folder: ' + r.status);
+  const d = await r.json();
+  return d.entries.filter((e: { '.tag': string }) => e['.tag'] === 'file').map((e: { name: string }) => e.name);
+}

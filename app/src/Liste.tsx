@@ -70,7 +70,7 @@ export function Liste({ index: { rezepte, bilder }, kopfLeiste, filter, setFilte
   return (
     <div className="seite">
       <header className="kopf">
-        <div className="titelzeile"><h1>Ralfs Rezepte</h1>{kopfLeiste}</div>
+        <div className="titelzeile"><h1><img className="logo" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" />Ralfs Rezepte</h1>{kopfLeiste}</div>
         <input className="suche" type="search" placeholder="Suchen: Titel, Zutat, Land, Tag …" value={filter.suche}
           onChange={e => setFilter({ ...filter, suche: e.target.value })} />
         <div className="auswahlfelder">
