@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect x="8" y="8" width="496" height="496" rx="88" fill="#0f1b33"/>
+
+  <path d="M176 186 c-16 -13.75 -16 -41.25 0 -55 s16 -41.25 0 -55" fill="none" stroke="#eef1f6" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/> <path d="M256 176 c-16 -16.25 -16 -48.75 0 -65 s16 -48.75 0 -65" fill="none" stroke="#eef1f6" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M324.1 253.8L417.6 70.4L390.4 57.6L307.9 246.2Z" fill="#eef1f6" stroke="#eef1f6" stroke-width="4" stroke-linejoin="round"/><circle cx="404" cy="64" r="15" fill="#eef1f6"/> <path d="M357.5 259.0L464.5 108.3L439.5 91.7L342.5 249.0Z" fill="#eef1f6" stroke="#eef1f6" stroke-width="4" stroke-linejoin="round"/><circle cx="452" cy="100" r="15" fill="#eef1f6"/>
+  <rect x="206" y="420" width="100" height="40" rx="12" fill="#d8950c"/>
+  <path d="M60 236H452A196 196 0 0 1 60 236Z" fill="#f5b21a"/>
+  <rect x="48" y="216" width="416" height="42" rx="21" fill="#d8950c"/>
+  <text x="256" y="404" text-anchor="middle" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-weight="700" font-size="170" fill="#0f1b33">R</text>
+</svg>
