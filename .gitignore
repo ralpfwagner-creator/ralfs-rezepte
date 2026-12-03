@@ -4,3 +4,6 @@ dist/
 data/
 import/
 .claude/settings.local.json
+
+# Windows-Starter: wird mit tools/windows.ts gebaut
+windows/*.exe
