@@ -7,5 +7,5 @@ export const GAENGE = ["Vorspeise", "Hauptgang", "Beilage", "Dessert", "Salat"] 
 export const ARTEN = [
   "Dressing", "Sauce", "Dip", "Suppe", "Salat", "Curry", "Tajine", "Risotto", "Pasta", "Pizza", "Reis",
   "Fleisch", "Fisch", "Gemüse", "Vegetarisch", "Eier", "Auflauf", "Burger", "Sandwich", "Raclette", "Fondue", "Grillen",
-  "Brot", "Kuchen", "Gebäck", "Dessert", "Frühstück", "Getränk",
+  "Brot", "Kuchen", "Gebäck", "Dessert", "Frühstück", "Getränk", "Cocktail",
 ] as const;

@@ -56,7 +56,9 @@ async function speichere(roh: any): Promise<boolean> {
   r.quelle = { name: null, url: null, autor: null, seite: null, importiertAus: null, ...r.quelle };
   if (_ordner && !r.quelle.importiertAus) {
     const [abschnitt, seite] = _ordner.split("/");
-    r.quelle.importiertAus = `OneNote: Rezepte / ${abschnitt} / ${seite.replace(/^\d+_/, "")}`;
+    // Andere Notizbücher stehen vorn im Abschnittsordner („Cocktails - Gin Cocktail“, siehe onenote-export.ps1)
+    const nb = /^(Cocktails) - (.+)$/.exec(abschnitt);
+    r.quelle.importiertAus = `OneNote: ${nb ? nb[1] : "Rezepte"} / ${nb ? nb[2] : abschnitt} / ${seite.replace(/^\d+_/, "")}`;
   }
   if (_eingang && !r.quelle.importiertAus) r.quelle.importiertAus = `App-Import: ${path.basename(_eingang)}`;
   r.bild = bildQuelle ? "bild.jpg" : null;
