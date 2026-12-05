@@ -41,6 +41,26 @@ npm run nach-dropbox
 kopiert alle Rezepte und Bilder in den Dropbox-Ordner am PC (`T:\Cloudspace\Dropbox\Apps\Ralf REZEPTE App`).
 Der Dropbox-Client lädt sie hoch. Neue Importe (`tools/speichern.ts`) werden ab dann automatisch mitkopiert.
 
+## 4. Warenkorb: Zutaten auf den Einkaufszettel der ToDo-App
+
+Im Rezept die Personenzahl einstellen und auf **🛒 Einkaufen** tippen. Im Fenster stehen alle
+Zutaten mit umgerechneter Menge; was schon im Haus ist, abwählen (Salz, Pfeffer und Wasser sind
+vorab abgewählt). Danach landen die Zutaten im **EINKAUFSZETTEL** von „Ralfs To Do“, nach
+Abteilungen sortiert (Obst, Gemüse & Kräuter, Fleisch, Milchprodukte & Eier, Konserven, Gewürze …).
+
+**Einmalig einrichten (ca. 2 Minuten):**
+1. https://www.dropbox.com/developers/apps öffnen → App **„Ralfs TODO App“** → Reiter **„Settings“**.
+2. Unter **„OAuth 2 → Redirect URIs“** zusätzlich eintragen und jeweils **„Add“** klicken:
+   `https://ralpfwagner-creator.github.io/ralfs-rezepte/` und `http://localhost:5180/`
+3. In der Rezepte-App auf **🛒 Einkaufen** → **„Mit ToDo-App verbinden“** → **„Zulassen“**.
+   Das ist auf jedem Gerät einmal nötig.
+
+**So funktioniert es:** Jede Dropbox-App sieht nur ihren eigenen Ordner. Die Rezepte-App meldet
+sich deshalb zusätzlich bei der ToDo-App an und legt je Klick eine kleine Datei in
+`Apps/Ralfs TODO App/einkauf/` ab. Die ToDo-App holt sie beim nächsten Abgleich ab, sortiert jede
+Zutat als eigenen Eintrag ein, zählt gleiche Artikel zusammen (2 + 1 Zwiebel = 3 Zwiebel) und
+löscht die Datei. Unter jedem Artikel steht, für welches Rezept er gedacht ist.
+
 ## Gut zu wissen
 
 | Thema | Erklärung |

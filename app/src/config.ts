@@ -12,3 +12,8 @@ export const DBX_BEWERTUNGEN = '/bewertungen.json';
 // Import aus der App: Fotos/PDFs landen hier und werden am PC mit Claude Code zu Rezepten (danach in eingang/erledigt)
 export const DBX_EINGANG = '/eingang';
 export const dbxBild = (id: string, klein: boolean) => `/rezepte/${id}/${klein ? 'bild_klein.jpg' : 'bild.jpg'}`;
+
+// Warenkorb: Zutaten gehen an „Ralfs To Do“ (eigene Dropbox-App, deshalb eigene Anmeldung).
+// Je Klick eine Datei in Dropbox/Apps/Ralfs TODO App/einkauf/, die ToDo-App sortiert sie in den Einkaufszettel ein.
+export const TODO_APP_KEY = 'qbupwcaoi5yeqc2';
+export const TODO_EINKAUF = '/einkauf';

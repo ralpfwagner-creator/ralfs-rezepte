@@ -186,6 +186,23 @@ div.titelbild { aspect-ratio: 16 / 9; }
 }
 .portionen span { min-width: 6.5rem; text-align: center; }
 .portionen .zuruecksetzen { width: auto; height: auto; border-radius: 999px; font-size: 0.8rem; padding: 0.25rem 0.6rem; color: var(--leise); }
+.portionen .warenkorb {
+  width: auto; height: 2.2rem; border-radius: 999px; margin-left: auto; padding: 0 0.85rem;
+  display: inline-flex; align-items: center; gap: 0.35rem; font-size: 1rem;
+  background: var(--akzent); border-color: var(--akzent); color: #fff; font-weight: 600;
+}
+.portionen .warenkorb span { min-width: 0; font-size: 0.9rem; }
+.warenkorb-dialog { width: min(480px, 100%); max-height: calc(100dvh - 2rem); display: flex; flex-direction: column; }
+.warenkorb-dialog p { margin: 0.2rem 0; }
+.warenkorb-dialog .klein { font-size: 0.85rem; }
+.einkauf-liste { list-style: none; margin: 0.6rem 0 0; padding: 0; overflow-y: auto; border-top: 1px solid var(--linie); }
+.einkauf-liste li { border-bottom: 1px solid var(--linie); }
+.einkauf-liste label { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0.1rem; cursor: pointer; }
+.einkauf-liste input { width: 1.1rem; height: 1.1rem; accent-color: var(--akzent); flex: none; }
+.einkauf-liste .menge { min-width: 4.5rem; text-align: right; font-weight: 600; white-space: nowrap; }
+.einkauf-liste label:has(input:not(:checked)) span { color: var(--leise); text-decoration: line-through; }
+.erfolg { color: #3aa35b; font-weight: 600; }
+.knopf:disabled { opacity: 0.6; cursor: default; }
 
 .zutaten table { border-collapse: collapse; width: 100%; }
 .zutaten td { padding: 0.35rem 0; border-bottom: 1px solid var(--linie); vertical-align: top; }

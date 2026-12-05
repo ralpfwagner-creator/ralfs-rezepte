@@ -209,6 +209,7 @@ addEventListener("online", () => planeSync());
 // ---------- Verbinden / Trennen ----------
 export async function nachAnmeldung(): Promise<string | null> {
   try {
+    if (await dbx.todo.handleRedirect()) return null; // Anmeldung für den Warenkorb
     if (await dbx.handleRedirect()) { status.set({ zustand: "laeuft" }); index.set(null); }
     return null;
   } catch (e) {

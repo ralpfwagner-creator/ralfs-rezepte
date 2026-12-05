@@ -5,6 +5,7 @@ import { istNachgekocht, NACHGEKOCHT, type useBewertungen } from "./daten.ts";
 import { Bild } from "./Bild.tsx";
 import { mengeText, zahl } from "./menge.ts";
 import { Bewertung } from "./Bewertung.tsx";
+import { WarenkorbKnopf } from "./Warenkorb.tsx";
 
 const dauer = (min: number) => (min >= 60 ? `${Math.floor(min / 60)} Std.${min % 60 ? ` ${min % 60} Min.` : ""}` : `${min} Min.`);
 
@@ -50,6 +51,7 @@ export function RezeptAnsicht({ rezept: r, bildVersion, bewertungen }: Props) {
                 Original: {zahl(r.portionen.anzahl, null)}
               </button>
             )}
+            <WarenkorbKnopf rezept={r} portionen={portionen} />
           </div>
           <table><tbody>
             {r.zutatenGruppen.map((g, i) => [
