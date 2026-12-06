@@ -86,9 +86,17 @@ button, select, input { font: inherit; color: inherit; }
 }
 .suche:focus { outline: 2px solid var(--akzent); outline-offset: -1px; }
 /* „Alle“ + Auswahlfelder Gang · Land · Koch · Art · Bewertung: eine Zeile, auf dem iPhone 3 × 2 */
-.auswahlfelder { display: grid; grid-template-columns: auto repeat(5, minmax(0, 1fr)); gap: 0.4rem; margin-top: 0.6rem; }
-@media (max-width: 560px) { .auswahlfelder { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.auswahlfelder .alle { align-self: end; padding-block: 0.45rem; font-size: 0.95rem; }
+/* Suchzeile mit rundem „Alle“-Knopf (setzt Suche und alle Filter zurück) */
+.suchzeile { display: flex; gap: 0.5rem; align-items: center; }
+.suchzeile .suche { flex: 1; min-width: 0; }
+.zuruecksetzen {
+  flex: none; width: 2.9rem; height: 2.9rem; border-radius: 50%; border: none;
+  background: var(--akzent); color: #fff; font-weight: 700; font-size: 0.85rem; cursor: pointer;
+}
+.zuruecksetzen.ruhig { opacity: 0.55; }
+/* Auswahlfelder Gang · Land · Koch · Art · Bewertung: am PC eine Zeile */
+.auswahlfelder { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.4rem; margin-top: 0.6rem; }
+.auswahl .pille { display: none; }
 .auswahl { display: flex; flex-direction: column; gap: 0.15rem; font-size: 0.75rem; color: var(--leise); min-width: 0; }
 .auswahl select {
   width: 100%; min-width: 0;
@@ -265,3 +273,30 @@ div.titelbild { aspect-ratio: 16 / 9; }
 .bild-feld { align-items: flex-start; }
 .bild-feld .titelbild { max-height: 320px; }
 .bild-feld .ohne-bild { height: 160px; display: grid; place-items: center; font-size: 1rem; }
+
+/* Handy hochkant: Auswahlen als wischbare Pillen-Zeile, nur die Suchzeile bleibt oben stehen */
+@media (max-width: 560px) {
+  .kopf { display: contents; }
+  .titelzeile { margin-bottom: 0.5rem; }
+  .titelzeile h1 { font-size: 1.3rem; white-space: nowrap; }
+  .titelzeile .logo { width: 1.8rem; height: 1.8rem; }
+  .suchzeile {
+    position: sticky; top: 0; z-index: 2; background: var(--grund);
+    margin: 0 -1rem; padding: max(0.4rem, env(safe-area-inset-top)) 1rem 0.4rem;
+  }
+  .suchzeile .suche { padding: 0.6rem 0.8rem; }
+  .auswahlfelder {
+    display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    margin: 0.4rem -1rem 0; padding: 0 1rem 2px; gap: 0.35rem;
+  }
+  .auswahlfelder::-webkit-scrollbar { display: none; }
+  .auswahl { position: relative; flex: none; }
+  .auswahl > span { display: none; }
+  .auswahl .pille {
+    display: block; border: 1px solid var(--linie); background: var(--flaeche); color: var(--text);
+    border-radius: 999px; padding: 0.32rem 0.8rem; font-size: 0.9rem; font-weight: 500; white-space: nowrap;
+  }
+  .auswahl.an .pille { background: var(--akzent); border-color: var(--akzent); color: #fff; font-weight: 600; }
+  .auswahl select { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; font-size: 16px; }
+  .leiste { margin-top: 0.5rem; }
+}

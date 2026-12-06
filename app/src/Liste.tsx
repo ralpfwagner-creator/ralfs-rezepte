@@ -4,6 +4,7 @@ import { ARTEN, GAENGE } from "../../shared/auswahl.ts";
 import { istNachgekocht, normal, suchtext, type Index, type useBewertungen } from "./daten.ts";
 import { Bewertung } from "./Bewertung.tsx";
 import { Bild } from "./Bild.tsx";
+import { Auswahl as AuswahlFeld } from "./Auswahl.tsx";
 
 export type Filter = {
   suche: string; gang: string | null; land: string | null; koch: string | null; art: string | null;
@@ -41,7 +42,7 @@ export function Liste({ index: { rezepte, bilder }, kopfLeiste, filter, setFilte
   }, [rezepte]);
 
   const anzahlNachgekocht = useMemo(() => rezepte.filter(istNachgekocht).length, [rezepte]);
-  const ausgewaehlt = filter.gang || filter.land || filter.koch || filter.art || filter.bewertung !== null || filter.nachgekocht;
+  const ausgewaehlt = !!(filter.suche || filter.gang || filter.land || filter.koch || filter.art || filter.bewertung !== null || filter.nachgekocht);
   const passtBewertung = (r: Rezept, b: number | null) => b === null || bewertungen.lies(r) >= b;
 
   // Jedes Suchwort muss vorkommen (Titel, Zutaten, Tags, Land, Koch, Notizen …)
@@ -58,40 +59,31 @@ export function Liste({ index: { rezepte, bilder }, kopfLeiste, filter, setFilte
       : a.titel.localeCompare(b.titel, "de"));
 
   const auswahl = (feld: Auswahl, titel: string) => (
-    <label className={filter[feld] ? "auswahl an" : "auswahl"}>
-      <span>{titel}</span>
-      <select value={filter[feld] ?? ""} onChange={e => setFilter({ ...filter, [feld]: e.target.value || null })}>
-        <option value="">Alle</option>
-        {optionen[feld].map(([w, n]) => <option key={w} value={w}>{w} ({n})</option>)}
-      </select>
-    </label>
+    <AuswahlFeld titel={titel} wert={filter[feld]} setze={x => setFilter({ ...filter, [feld]: x })}
+      optionen={optionen[feld].map(([w, n]) => ({ wert: w, text: w, zahl: n }))} />
   );
 
   return (
     <div className="seite">
       <header className="kopf">
         <div className="titelzeile"><h1><img className="logo" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" />Ralfs Rezepte</h1>{kopfLeiste}</div>
-        <input className="suche" type="search" placeholder="Suchen: Titel, Zutat, Land, Tag …" value={filter.suche}
-          onChange={e => setFilter({ ...filter, suche: e.target.value })} />
+        <div className="suchzeile">
+          <input className="suche" type="search" placeholder="Suchen: Titel, Zutat, Land, Tag …" value={filter.suche}
+            onChange={e => setFilter({ ...filter, suche: e.target.value })} />
+          <button className={ausgewaehlt ? "zuruecksetzen" : "zuruecksetzen ruhig"} title="Suche und alle Filter zurücksetzen"
+            onClick={() => setFilter({ ...OHNE_FILTER, sortierung: filter.sortierung })}>Alle</button>
+        </div>
         <div className="auswahlfelder">
-          <button className={ausgewaehlt ? "chip alle" : "chip alle an"} title="Alle Auswahlfelder zurücksetzen"
-            onClick={() => setFilter({ ...filter, gang: null, land: null, koch: null, art: null, bewertung: null, nachgekocht: false })}>Alle</button>
           {auswahl("gang", "Gang")}
           {auswahl("land", "Land")}
           {auswahl("koch", "Koch")}
           {auswahl("art", "Art")}
-          <label className={filter.bewertung !== null || filter.nachgekocht ? "auswahl an" : "auswahl"}>
-            <span>Bewertung</span>
-            <select value={filter.nachgekocht ? "getestet" : filter.bewertung ?? ""}
-              onChange={e => { const v = e.target.value;
-                setFilter({ ...filter, nachgekocht: v === "getestet", bewertung: v === "" || v === "getestet" ? null : Number(v) }); }}>
-              <option value="">Alle</option>
-              {BEWERTUNG_TEXT.map((text, i) => (
-                <option key={i} value={i + 1}>{text} ({rezepte.filter(r => passtBewertung(r, i + 1)).length})</option>
-              ))}
-              <option value="getestet">🥄 Getestet ({anzahlNachgekocht})</option>
-            </select>
-          </label>
+          <AuswahlFeld titel="Bewertung" wert={filter.nachgekocht ? "getestet" : filter.bewertung === null ? null : String(filter.bewertung)}
+            setze={v => setFilter({ ...filter, nachgekocht: v === "getestet", bewertung: v === null || v === "getestet" ? null : Number(v) })}
+            optionen={[
+              ...BEWERTUNG_TEXT.map((text, i) => ({ wert: String(i + 1), text: text + (i < 2 ? "+" : ""), zahl: rezepte.filter(r => passtBewertung(r, i + 1)).length })),
+              { wert: "getestet", text: "🥄 Getestet", zahl: anzahlNachgekocht },
+            ]} />
         </div>
         <div className="leiste">
           <p className="anzahl">{treffer.length} von {rezepte.length} Rezepten</p>
