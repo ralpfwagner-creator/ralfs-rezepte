@@ -26,11 +26,12 @@ function ImportDialog({ schliessen }: { schliessen: () => void }) {
     return () => removeEventListener("keydown", esc);
   }, [schliessen]);
 
-  async function hochladen(dateien: FileList | null) {
-    if (!dateien?.length) return;
+  async function hochladen(liste: FileList | null) {
+    const dateien = Array.from(liste ?? []); // Kopie: das Dateifeld wird gleich danach geleert
+    if (!dateien.length) return;
     setLaedt(true); setMeldung(null);
     try {
-      for (const d of Array.from(dateien)) await legeInEingang(d);
+      for (const d of dateien) await legeInEingang(d);
       setMeldung({ text: `${dateien.length === 1 ? "1 Datei liegt" : `${dateien.length} Dateien liegen`} jetzt im Eingang.` });
       await aktualisiere();
     } catch (e) {
